@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FoodCare — Reduce Waste & Improve Food Security</title>
+
+<style>
+/* ------ THEME ------ */
+:root{
+  --bg:#0b1220;--card:#121a2b;--muted:#93a0b4;--text:#e7edf6;
+  --acc:#5ee3a1;--warn:#ffb347;--bad:#ff6b6b;--ok:#80caff;
+}
+body{margin:0;background:#0b1220;color:var(--text);
+font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;}
+
+.wrap{max-width:1200px;margin:30px auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:30px}
+.sub{color:var(--muted);margin-bottom:25px}
+
+/* Top bar with logo */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+/* Logo pill on top-right */
+.logo-badge{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#13253f,#173257);
+  border:1px solid #2e486e;
+  box-shadow:0 0 0 1px rgba(94,227,161,0.08),0 10px 25px rgba(0,0,0,0.35);
+  font-size:12px;
+  color:#dce6ff;
+}
+
+.logo-circle{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#0b1220;
+  border:1px solid rgba(94,227,161,0.8);
+  font-weight:700;
+  font-size:17px;
+  color:var(--acc);
+}
+
+.logo-text-main{
+  font-size:13px;
+  font-weight:600;
+}
+
+.logo-text-sub{
+  font-size:11px;
+  color:var(--muted);
+}
+
+/* Tabs */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:10px 16px;border-radius:999px;background:#101a30;
+border:1px solid #1f2a44;cursor:pointer}
+.tab.active{background:var(--card);border-color:#2b3a60}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:12px}
+.card{grid-column:span 12;background:var(--card);border-radius:16px;
+border:1px solid #222e4d;padding:18px}
+@media(min-width:900px){.half{grid-column:span 6}}
+
+/* Form */
+label{display:block;font-size:12px;margin-bottom:6px;color:var(--muted)}
+input,select,textarea{
+  width:100%;padding:10px 12px;border-radius:12px;
+  background:#0c162a;border:1px solid #1e2a46;color:var(--text);
+}
+
+/* Buttons */
+.btn{
+  padding:9px 14px;border-radius:12px;border:1px solid #2a3b64;
+  background:#12224a;color:#dce6ff;cursor:pointer;margin-right:6px
+}
+.btn.acc{background:#144726;border-color:#1d6f41;color:#eafff1}
+.btn.bad{background:#4a1414;border-color:#701c1c}
+.btn.warn{background:#4a3814;border-color:#947125}
+.btn.ghost{background:transparent;border-color:#405584}
+
+/* Table */
+table{width:100%;margin-top:10px;border-collapse:collapse;font-size:14px}
+td,th{padding:10px;border-bottom:1px dashed #28375e}
+th{color:#c8dbff;text-align:left}
+
+/* Badges */
+.badge{padding:3px 8px;border-radius:999px;font-size:12px;
+border:1px solid #2a4a80;color:#bcd1ff}
+
+/* Dashboard KPI */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:10px}
+.k{background:#13223a;border:1px solid #1e2a46;
+padding:16px;border-radius:14px}
+.k b{font-size:22px;display:block;margin-top:6px}
+
+footer{margin:28px 0;color:#7690b7;font-size:12px;text-align:center}
+</style>
+</head>
+
+
+
+<body>
+<div class="wrap">
+
+  <!-- Header + logo -->
+  <div class="topbar">
+    <div>
+      <h1>FoodCare</h1>
+      <div class="sub">Track surplus food, coordinate donations, fulfill requests, and monitor impact.</div>
+    </div>
+
+    <!-- Logo on top right corner -->
+    <div class="logo-badge">
+      <div class="logo-circle">🍽️</div>
+      <div>
+        <div class="logo-text-main">FoodCare</div>
+        <div class="logo-text-sub">Food Rescue Network</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs" class="tabs">
+    <div class="tab active" data-view="donor">Food Donor</div>
+    <div class="tab" data-view="recipient">Recipient Org</div>
+    <div class="tab" data-view="admin">Admin</div>
+    <div class="tab" data-view="analyst">Data Analyst</div>
+  </div>
+
+
+
+
+  <!-- ---------------- DONOR SECTION ---------------- -->
+  <section class="grid" id="view-donor">
+
+    <div class="card half">
+      <h3>List Surplus Food</h3>
+
+      <div class="row" style="display:flex;gap:10px">
+        <div style="flex:1">
+          <label>Item</label>
+          <input id="d_item" placeholder="Cooked rice"/>
+        </div>
+        <div>
+          <label>Qty (servings)</label>
+          <input id="d_qty" type="number" min="1" value="10"/>
+        </div>
+      </div>
+
+      <div class="row" style="display:flex;gap:10px;margin-top:10px">
+        <div>
+          <label>Expiry</label>
+          <input id="d_exp" type="date"/>
+        </div>
+        <div style="flex:1">
+          <label>Location</label>
+          <input id="d_loc" placeholder="Madhapur"/>
+        </div>
+        <div style="flex:1">
+          <label>Contact</label>
+          <input id="d_ctc" placeholder="+91-98xxxxxx"/>
+        </div>
+      </div>
+
+      <label style="margin-top:10px">Notes</label>
+      <input id="d_note" placeholder="Veg, sealed"/>
+
+      <label style="margin-top:10px">Image (optional)</label>
+      <input id="d_img" type="file" accept="image/*"/>
+
+      <div style="margin-top:14px">
+        <button class="btn acc" id="d_add">Add Surplus</button>
+        <button class="btn ghost" id="d_clear">Clear</button>
+      </div>
+    </div>
+
+
+
+    <div class="card half">
+      <h3 style="display:flex;justify-content:space-between;align-items:center;margin:0">
+        <span>Active Surplus</span>
+        <span class="badge"><b>Expired → waste</b></span>
+      </h3>
+
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Qty</th><th>Expiry</th><th>Location</th><th>Image</th><th></th></tr>
+        </thead>
+        <tbody id="t_foods"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+
+
+
+
+  <!-- ---------------- RECIPIENT SECTION ---------------- -->
+  <section class="grid" id="view-recipient" style="display:none">
+
+    <div class="card half">
+      <h3>Request Food</h3>
+
+      <div class="row" style="display:flex;gap:10px">
+        <div><label>Item</label><input id="r_item"/></div>
+        <div><label>Qty Needed</label><input id="r_qty" type="number" min="1" value="5"/></div>
+      </div>
+
+      <div class="row" style="display:flex;gap:10px;margin-top:10px">
+        <div><label>Location</label><input id="r_loc"/></div>
+        <div><label>Org</label><input id="r_org"/></div>
+        <div><label>Contact</label><input id="r_ctc"/></div>
+      </div>
+
+      <label style="margin-top:10px">Priority</label>
+      <select id="r_pri">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+
+      <div style="margin-top:14px">
+        <button class="btn acc" id="r_add">Place Request</button>
+        <button class="btn" id="r_match">Auto-Match</button>
+      </div>
+    </div>
+
+
+    <div class="card half">
+      <h3 style="display:flex;justify-content:space-between;align-items:center;margin:0 0 6px 0">
+        <span>Open Requests</span>
+        <!-- High priority filter -->
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="r_high_only" style="width:auto;height:auto;margin:0"/> High priority only
+        </label>
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Org</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="t_reqs"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+
+
+
+  <!-- ---------------- ADMIN SECTION ---------------- -->
+  <section class="grid" id="view-admin" style="display:none">
+
+    <div class="card">
+      <h3>Admin — Platform Overview</h3>
+
+      <div class="kpi">
+        <div class="k"><span>Total Surplus</span><b id="k_sur">0</b></div>
+        <div class="k"><span>Requests</span><b id="k_req">0</b></div>
+        <div class="k"><span>Fulfilled</span><b id="k_ful">0</b></div>
+        <div class="k"><span>Expired Waste</span><b id="k_waste">0</b></div>
+        <!-- people served KPI -->
+        <div class="k"><span>People Served</span><b id="k_people">0</b></div>
+      </div>
+
+      <button class="btn warn" id="a_markexp">Remove Expired</button>
+      <button class="btn bad" id="a_reset">Purge All Data</button>
+      <button class="btn ghost" id="a_export">Export JSON</button>
+
+      <input id="a_import" type="file" accept="application/json" style="display:none"/>
+      <button class="btn" id="a_import_btn">Import JSON</button>
+
+      <h4 style="margin-top:20px">Distributions</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th><th>Item</th><th>Qty</th><th>From</th><th>To</th>
+            <th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="t_dist"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+
+
+
+  <!-- ---------------- ANALYST SECTION ---------------- -->
+  <section class="grid" id="view-analyst" style="display:none">
+
+    <div class="card half">
+      <h3>Analytics</h3>
+
+      <div class="kpi">
+        <div class="k"><span>Donated Today</span><b id="m_today">0</b></div>
+        <div class="k"><span>This Week</span><b id="m_week">0</b></div>
+        <div class="k"><span>Waste Rate</span><b id="m_wr">0%</b></div>
+        <div class="k"><span>Active Locations</span><b id="m_loc">0</b></div>
+        <div class="k"><span>People Served</span><b id="m_people">0</b></div>
+      </div>
+
+      <canvas id="chart" width="600" height="250"
+        style="width:100%;background:#0e1728;border:1px solid #1e2a46;border-radius:10px"></canvas>
+    </div>
+
+    <div class="card half">
+      <h3>Raw Data</h3>
+      <details open><summary>Foods</summary><pre id="raw_foods"></pre></details>
+      <details open><summary>Requests</summary><pre id="raw_reqs"></pre></details>
+      <details open><summary>Distributions</summary><pre id="raw_dist"></pre></details>
+    </div>
+
+  </section>
+
+
+
+
+
+  <footer>FoodCare – Improved Version | Local-only storage.</footer>
+
+</div> <!-- /wrap -->
+
+
+
+
+
+
+<!-- ======================= JAVASCRIPT ======================= -->
+<script>
+
+/* ---------------- STORAGE ---------------- */
+const s=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+const g=k=>JSON.parse(localStorage.getItem(k)||"[]")
+const id=()=>Math.random().toString(36).slice(2,9)
+const today=()=>new Date().toISOString().slice(0,10)
+const sum=a=>a.reduce((x,y)=>x+Number(y||0),0)
+
+const st={
+  foods:g("foods"),
+  reqs:g("reqs"),
+  dist:g("dist")
+}
+function persist(){ s("foods",st.foods); s("reqs",st.reqs); s("dist",st.dist); }
+
+/* --- normalize old data for new status + ids --- */
+function normalize(){
+  st.foods.forEach(f=>{ if(!f.id) f.id=id(); });
+
+  st.reqs.forEach(r=>{
+    if(!r.id) r.id=id();
+    if(typeof r.fulfilled!=="number"){
+      r.fulfilled = r.done ? Number(r.qty||0) : 0;
+    }
+  });
+
+  st.dist.forEach(d=>{
+    if(!d.id) d.id=id();
+    if(!d.status) d.status="Delivered"; // old distributions considered completed
+  });
+}
+
+
+
+
+/* ---------------- RENDER FUNCTIONS ---------------- */
+
+function renderFoods(){
+  const tb=document.getElementById("t_foods"); tb.innerHTML="";
+
+  st.foods.forEach(f=>{
+    const expired = new Date(f.exp) < new Date(today());
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td>${f.item}</td>
+      <td>${f.qty}</td>
+      <td>${f.exp} ${expired ? '<span class="badge" style="border-color:#a33;color:#ffbcbc">expired</span>' : ''}</td>
+      <td>${f.loc}</td>
+      <td>${f.img ? '<img src="'+f.img+'" width="40"/>' : '-'}</td>
+      <td><button class="btn bad" data-del="${f.id}">Del</button></td>`;
+    tb.appendChild(tr);
+  });
+
+  tb.querySelectorAll("[data-del]").forEach(b=>{
+    b.onclick=()=>{
+      const idx = st.foods.findIndex(f=>f.id===b.dataset.del);
+      if(idx>=0){
+        st.foods.splice(idx,1);
+        persist(); renderAll();
+      }
+    }
+  });
+}
+
+
+
+function renderReqs(){
+  const tb=document.getElementById("t_reqs"); tb.innerHTML="";
+  const highOnly = document.getElementById("r_high_only")?.checked;
+
+  const prOrder={High:0,Medium:1,Low:2};
+
+  let list = st.reqs.slice();
+
+  if(highOnly){
+    list = list.filter(r=>r.priority==="High");
+  }
+
+  list.sort((a,b)=>{
+    const pa = prOrder[a.priority] ?? 9;
+    const pb = prOrder[b.priority] ?? 9;
+    if(pa!==pb) return pa-pb;
+    return (b.qty||0)-(a.qty||0);
+  });
+
+  list.forEach(r=>{
+    const fulfilled = r.fulfilled || (r.done ? r.qty : 0) || 0;
+
+    let statusHtml="";
+    if(r.done){
+      statusHtml='<span class="badge" style="color:#b6ffd7;border-color:#2a5a40">fulfilled</span>';
+    }else if(fulfilled>0){
+      statusHtml='<span class="badge" style="color:#ffe7b6;border-color:#947125">partial '+fulfilled+'/'+r.qty+'</span>';
+    }else{
+      statusHtml='open';
+    }
+
+    const prBadge = r.priority==="High"
+      ? '<span class="badge" style="border-color:#ffb347;color:#ffd7a3">High</span>'
+      : r.priority;
+
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.item}</td>
+      <td>${fulfilled}/${r.qty}</td>
+      <td>${r.org}</td>
+      <td>${prBadge}</td>
+      <td>${statusHtml}</td>
+      <td>
+        ${!r.done ? `<button class="btn" data-m="${r.id}">Match</button>` : ""}
+        <button class="btn bad" data-dr="${r.id}">Del</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+
+  tb.querySelectorAll("[data-dr]").forEach(b=>{
+    b.onclick=()=>{
+      const idx = st.reqs.findIndex(r=>r.id===b.dataset.dr);
+      if(idx>=0){
+        st.reqs.splice(idx,1); persist(); renderAll();
+      }
+    }
+  });
+
+  tb.querySelectorAll("[data-m]").forEach(b=>{
+    b.onclick=()=> autoMatch(b.dataset.m);
+  });
+}
+
+
+
+function renderDist(){
+  const tb=document.getElementById("t_dist"); tb.innerHTML="";
+
+  for(let i=st.dist.length-1;i>=0;i--){
+    const d = st.dist[i];
+    const status = d.status || "Scheduled";
+
+    let statusStyle = 'border-color:#2a4a80;color:#bcd1ff';
+    if(status==="Scheduled"){
+      statusStyle='border-color:#947125;color:#ffd98a';
+    }else if(status==="Picked up"){
+      statusStyle='border-color:#2a5a80;color:#c7e0ff';
+    }else if(status==="Delivered"){
+      statusStyle='border-color:#1f6f3d;color:#b6ffd7';
+    }
+
+    const canAdvance = status!=="Delivered";
+
+    tb.innerHTML += `
+      <tr>
+        <td>${d.date}</td>
+        <td>${d.item}</td>
+        <td>${d.qty}</td>
+        <td>${d.from.loc}</td>
+        <td>${d.to.org}</td>
+        <td><span class="badge" style="${statusStyle}">${status}</span></td>
+        <td>${canAdvance ? `<button class="btn" data-adv="${d.id}">Next</button>` : ""}</td>
+      </tr>`;
+  }
+
+  tb.querySelectorAll("[data-adv]").forEach(b=>{
+    b.onclick=()=>{
+      const idx = st.dist.findIndex(x=>x.id===b.dataset.adv);
+      if(idx>=0){
+        const cur = st.dist[idx].status || "Scheduled";
+        if(cur==="Scheduled") st.dist[idx].status="Picked up";
+        else if(cur==="Picked up") st.dist[idx].status="Delivered";
+        persist(); renderAll();
+      }
+    };
+  });
+}
+
+
+
+/* ---------------- KPIs ---------------- */
+function kpis(){
+  document.getElementById("k_sur").textContent = sum(st.foods.map(f=>f.qty));
+  document.getElementById("k_req").textContent = st.reqs.length;
+  document.getElementById("k_ful").textContent = st.reqs.filter(r=>r.done).length;
+  document.getElementById("k_waste").textContent = sum(
+    st.foods.filter(f=>new Date(f.exp)<new Date(today())).map(f=>f.qty)
+  );
+
+  // total people served = total qty distributed
+  const peopleServed = sum(st.dist.map(d=>d.qty));
+  const kPeople = document.getElementById("k_people");
+  if(kPeople) kPeople.textContent = peopleServed;
+}
+
+
+
+/* ---------------- ANALYTICS ---------------- */
+function analyst(){
+  const dists=st.dist; const byDay={};
+  dists.forEach(d=> byDay[d.date]=(byDay[d.date]||0)+Number(d.qty));
+
+  const days=[...Array(7)].map((_,i)=>{ const dt=new Date(); dt.setDate(dt.getDate()-(6-i)); return dt.toISOString().slice(0,10); });
+  const vals=days.map(d=>byDay[d]||0);
+
+  // draw chart
+  const c=document.getElementById("chart").getContext("2d");
+  c.clearRect(0,0,600,250);
+  c.strokeStyle="#5ee3a1"; c.lineWidth=2;
+  const h=250,w=600; const base=h-30;
+  const max=Math.max(5,...vals);
+
+  c.beginPath();
+  vals.forEach((v,i)=>{
+    const x=i*(w/6), y=base - (v/max)*(base-30);
+    i?c.lineTo(x,y):c.moveTo(x,y);
+  });
+  c.stroke();
+
+  // metrics
+  document.getElementById("m_today").textContent = byDay[today()]||0;
+  document.getElementById("m_week").textContent  = sum(vals);
+  const wasted=sum(st.foods.filter(f=>new Date(f.exp)<new Date(today())).map(f=>f.qty));
+  const donated=sum(vals);
+  const wasteRate = (wasted/(wasted+donated))*100 || 0;
+  document.getElementById("m_wr").textContent = wasteRate.toFixed(1)+"%";
+  document.getElementById("m_loc").textContent = new Set(st.foods.map(f=>f.loc).concat(st.reqs.map(r=>r.loc))).size;
+
+  const mPeople = document.getElementById("m_people");
+  if(mPeople) mPeople.textContent = sum(st.dist.map(d=>d.qty));
+
+  document.getElementById("raw_foods").textContent = JSON.stringify(st.foods,null,2);
+  document.getElementById("raw_reqs").textContent = JSON.stringify(st.reqs,null,2);
+  document.getElementById("raw_dist").textContent = JSON.stringify(st.dist,null,2);
+}
+
+
+
+/* ---------------- AUTO MATCHING ---------------- */
+function autoMatch(reqId){
+  let list;
+  if(reqId!=null){
+    const r = st.reqs.find(x=>x.id===reqId);
+    list = r ? [r] : [];
+  }else{
+    list = st.reqs.filter(r=>!r.done);
+  }
+
+  list.forEach(r=>{
+    const reqName = r.item.toLowerCase().trim();
+
+    const cand = st.foods
+      .filter(f=>{
+        const name = f.item.toLowerCase();
+        const nameMatch = name===reqName || name.includes(reqName) || reqName.includes(name);
+        return nameMatch &&
+               new Date(f.exp)>=new Date(today()) &&
+               f.qty>0;
+      })
+      .sort((a,b)=>new Date(a.exp)-new Date(b.exp));
+
+    if(typeof r.fulfilled !== "number") r.fulfilled = r.done ? r.qty : 0;
+
+    let need=r.qty - (r.fulfilled||0);
+    if(need<=0) return;
+
+    cand.forEach(f=>{
+      if(need<=0) return;
+      const take=Math.min(need,f.qty);
+
+      f.qty -= take; need -= take;
+
+      r.fulfilled = (r.fulfilled || 0) + take;
+
+      st.dist.push({
+        id:id(), date:today(), item:r.item, qty:take,
+        from:{loc:f.loc}, to:{org:r.org}, status:"Scheduled"
+      });
+    });
+
+    if(r.fulfilled >= r.qty){
+      r.done=true;
+      r.fulfilled=r.qty;
+    }
+  });
+
+  st.foods = st.foods.filter(f=>f.qty>0);
+  persist(); renderAll();
+}
+
+
+
+/* ---------------- EVENT HANDLERS ---------------- */
+
+document.getElementById("d_add").onclick=()=>{
+  const it=d_item.value.trim(), qty=+d_qty.value, exp=d_exp.value||today(),
+        loc=d_loc.value.trim(), ctc=d_ctc.value.trim(), note=d_note.value;
+  if(!it||qty<1) return alert("Invalid input");
+
+  let img="";
+  if(d_img.files.length){
+    const fr=new FileReader();
+    fr.onload=()=>{ img=fr.result; saveFood(it,qty,exp,loc,ctc,note,img); };
+    fr.readAsDataURL(d_img.files[0]);
+  } else saveFood(it,qty,exp,loc,ctc,note,"");
+};
+
+function saveFood(it,qty,exp,loc,ctc,note,img){
+  st.foods.push({id:id(),item:it,qty,exp,loc,ctc,note,img});
+  persist(); renderAll();
+  d_item.value=""; d_qty.value=1; d_loc.value=""; d_ctc.value=""; d_note.value=""; d_img.value="";
+}
+
+document.getElementById("d_clear").onclick=()=>{
+  d_item.value=""; d_qty.value=10; d_exp.value="";
+  d_loc.value=""; d_ctc.value=""; d_note.value=""; d_img.value="";
+};
+
+
+document.getElementById("r_add").onclick=()=>{
+  const item=r_item.value.trim(), qty=+r_qty.value,
+        loc=r_loc.value.trim(), org=r_org.value.trim(),
+        ctc=r_ctc.value.trim(), priority=r_pri.value;
+
+  if(!item||qty<1) return alert("Invalid request");
+  st.reqs.push({id:id(),item,qty,loc,org,ctc,priority,done:false,fulfilled:0});
+  persist(); renderAll();
+
+  r_item.value=""; r_qty.value=5; r_loc.value="";
+  r_org.value=""; r_ctc.value=""; r_pri.value="Medium";
+};
+
+document.getElementById("r_match").onclick=()=> autoMatch();
+
+// high priority filter
+document.getElementById("r_high_only").onchange=()=>renderReqs();
+
+
+
+/* ---------------- ADMIN BUTTONS ---------------- */
+
+document.getElementById("a_markexp").onclick=()=>{
+  st.foods = st.foods.filter(f=>new Date(f.exp)>=new Date(today()));
+  persist(); renderAll();
+  alert("Expired items removed.");
+};
+
+document.getElementById("a_reset").onclick=()=>{
+  if(confirm("Delete all stored data?")){
+    st.foods=[]; st.reqs=[]; st.dist=[]; persist(); renderAll();
+  }
+};
+
+document.getElementById("a_export").onclick=()=>{
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="foodcare.json"; a.click();
+};
+
+document.getElementById("a_import_btn").onclick=()=>a_import.click();
+document.getElementById("a_import").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const j=JSON.parse(r.result);
+      st.foods=j.foods||[]; st.reqs=j.reqs||[]; st.dist=j.dist||[];
+      normalize(); persist(); renderAll();
+    }catch{ alert("Invalid file"); }
+  };
+  r.readAsText(f);
+};
+
+
+
+/* ---------------- NAVIGATION ---------------- */
+
+document.querySelectorAll("#tabs .tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+
+    const v=t.dataset.view;
+    document.querySelectorAll("section[id^='view']").forEach(s=>{
+      s.style.display = s.id===`view-${v}` ? "grid" : "none";
+    });
+    renderAll();
+  };
+});
+
+
+
+/* ---------------- INITIAL SEED DATA ---------------- */
+if(!st.foods.length && !st.reqs.length){
+  const d=today();
+  st.foods=[
+    {id:id(), item:"Cooked Rice", qty:20, exp:d, loc:"HITEC", ctc:"", note:"", img:""},
+    {id:id(), item:"Chapati", qty:30, exp:d, loc:"Madhapur", ctc:"", note:"", img:""}
+  ];
+  st.reqs=[
+    {id:id(), item:"Cooked Rice", qty:10, loc:"Kukatpally", org:"Helping Hands", ctc:"", priority:"High", done:false, fulfilled:0}
+  ];
+}
+
+normalize();
+persist();
+renderAll();
+
+
+/* ---------------- MASTER RENDER ---------------- */
+function renderAll(){
+  renderFoods();
+  renderReqs();
+  renderDist();
+  kpis();
+  analyst();
+}
+
+</script>
+
+</body>
+</html>
